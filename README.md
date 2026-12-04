@@ -17,8 +17,7 @@ recall remote sync --format json
 ```
 
 Catalog installation supplies the managed binary and matching installation
-record required by core. Version 0.1.0 becomes installable after the authorized
-extension release publishes its catalog entry. Configure a private dedicated
+record required by core. Configure a private dedicated
 bucket or prefix when using a network service.
 
 ## Configuration
@@ -141,17 +140,17 @@ codes map to `authentication`. Ordinary access denial and opaque HTTP 403 stay
 
 ## Build and verification
 
-The workspace package requires Rust 1.91 or newer and pins OpenDAL **0.59.5**.
+The standalone package requires Rust 1.91 or newer and pins OpenDAL **0.59.5**.
 The blocking API runs within a small Tokio runtime. GCS and Azure Blob remain
 deferred while their authentication dependencies include `rsa` affected by
 RUSTSEC-2023-0071.
 
 ```sh
-cargo build -p recall-opendal --release --locked
+cargo build --release --locked
 cargo fmt --all -- --check
-cargo clippy -p recall-opendal --all-targets --locked -- -D warnings
-cargo test -p recall-opendal --locked
-python3 extensions/recall-opendal/scripts/verify-fs.py target/release/recall-opendal
+cargo clippy --all-targets --locked -- -D warnings
+cargo test --locked
+python3 scripts/verify-fs.py target/release/recall-opendal
 ```
 
 Tests exercise isolated filesystem operations and local HTTP fixtures, including
@@ -162,11 +161,11 @@ publication, or two-host remote-sync acceptance.
 
 ### Real MinIO and two isolated Recall environments
 
-With Python 3, Go 1.24+ and a built Recall 0.6.5 core binary:
+With Python 3, Go 1.24+ and a Recall 0.6.5 core binary built in the Recall repository:
 
 ```sh
-python3 extensions/recall-opendal/scripts/verify-minio.py \
-  --provider target/debug/recall-opendal --core target/debug/recall \
+python3 scripts/verify-minio.py \
+  --provider target/debug/recall-opendal --core /path/to/recall \
   --receipt /tmp/recall-opendal-minio.json
 ```
 
@@ -184,3 +183,20 @@ and records its hash; the caller is responsible for its source provenance.
 These checks cover the local MinIO implementation and the core integration
 fixture. Official catalog installation and joint testing against deployment
 credentials remain release checks.
+
+## Releases
+
+`Cargo.toml` supplies the package version. Release tags use `v<version>`, such as
+`v0.1.2` or `v0.1.2-rc.1`. Run the verification commands before pushing a release tag.
+The release workflow also accepts an existing tag through `workflow_dispatch`.
+
+The workflow makes sure that the tag, package, and binary manifest agree.
+It builds Linux x86_64, macOS x86_64, macOS arm64, and Windows x86_64 archives
+from the validated commit. Each release includes `checksums.txt`.
+Prereleases stay outside the stable release channel.
+
+The `catalog-sync.yml` workflow in
+[recall-org/extensions](https://github.com/recall-org/extensions) owns catalog
+updates. This repository uses only its local `GITHUB_TOKEN` to publish assets.
+It does not write to the registry. Existing packages remain available from
+their original release locations until the registry changes their entries.

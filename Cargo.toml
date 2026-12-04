@@ -6,7 +6,7 @@ rust-version = "1.91"
 description = "Recall remote storage provider powered by Apache OpenDAL"
 license = "Apache-2.0"
 publish = false
-repository = "https://github.com/samzong/Recall"
+repository = "https://github.com/recall-org/recall-opendal"
 
 [dependencies]
 anyhow = "1"
