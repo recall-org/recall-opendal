@@ -119,9 +119,9 @@ jobs:
           assets=( ./*.tar.gz ./*.zip )
           test "${#assets[@]}" -eq 4
           sha256sum "${assets[@]}" | sort > checksums.txt
-          flags=(--latest=false)
+          flags=()
           if [[ "$PRERELEASE" == "true" ]]; then
-            flags+=(--prerelease)
+            flags+=(--prerelease --latest=false)
           fi
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             if [[ "$(gh release view "$RELEASE_TAG" --json isDraft -q .isDraft)" != "true" ]]; then
@@ -130,6 +130,6 @@ jobs:
             fi
             gh release upload "$RELEASE_TAG" --clobber "${assets[@]}" checksums.txt
           else
-            gh release create "$RELEASE_TAG" --verify-tag --draft --title "$RELEASE_TAG" --generate-notes "${flags[@]}" "${assets[@]}" checksums.txt
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "$RELEASE_TAG" --generate-notes ${flags[@]+"${flags[@]}"} "${assets[@]}" checksums.txt
           fi
-          gh release edit "$RELEASE_TAG" --draft=false "${flags[@]}"
+          gh release edit "$RELEASE_TAG" --draft=false ${flags[@]+"${flags[@]}"}
