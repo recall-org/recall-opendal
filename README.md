@@ -198,5 +198,6 @@ Prereleases stay outside the stable release channel.
 The `catalog-sync.yml` workflow in
 [recall-org/extensions](https://github.com/recall-org/extensions) owns catalog
 updates. This repository uses only its local `GITHUB_TOKEN` to publish assets.
-It does not write to the registry. Existing packages remain available from
-their original release locations until the registry changes their entries.
+It does not write to the registry. Historical releases keep their original
+download URLs and SHA-256 checksums permanently. New versions publish from this
+repository.
