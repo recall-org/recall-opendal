@@ -1,7 +1,7 @@
 # recall-opendal
 
 A [Recall](https://github.com/samzong/Recall) remote provider using
-[Apache OpenDAL](https://opendal.apache.org/). Requires **Recall 0.6.5 or newer**.
+[Apache OpenDAL](https://opendal.apache.org/) ([GitHub](https://github.com/apache/opendal)). Requires **Recall 0.6.5 or newer**.
 The extension manifest declares `protocol: 2` and `transport_version: 1`.
 
 ## Install and connect
